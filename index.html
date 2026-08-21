@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diin Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #073b2a, #0b6b4f);
+  color: white;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 25px 18px;
+  text-align: center;
+}
+
+.logo {
+  font-size: 55px;
+}
+
+h1 {
+  font-size: 36px;
+  margin: 5px 0;
+}
+
+.subtitle {
+  opacity: .9;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  color: #222;
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.start {
+  background: #f0b90b;
+  color: #111;
+}
+
+.level {
+  background: #eaf7f1;
+  color: #075c42;
+}
+
+.answer {
+  background: #f2f2f2;
+  color: #222;
+}
+
+.answer:hover {
+  background: #dff5ea;
+}
+
+#quiz {
+  display: none;
+}
+
+#result {
+  display: none;
+}
+
+.timer {
+  font-size: 20px;
+  font-weight: bold;
+  color: #c62828;
+}
+
+.score {
+  font-size: 20px;
+  color: #075c42;
+  font-weight: bold;
+}
+
+.correct {
+  background: #2e9d62 !important;
+  color: white !important;
+}
+
+.wrong {
+  background: #d9534f !important;
+  color: white !important;
+}
+
+.badge {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: #075c42;
+  color: white;
+  margin-bottom: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="home">
+    <div class="logo">🕌</div>
+    <h1>Diin Quiz</h1>
+    <p class="subtitle">
+      Baro Diinta Islaamka adigoo ciyaaraya Quiz
+    </p>
+
+    <div class="card">
+      <h2>Dooro Heerka</h2>
+
+      <button class="level" onclick="startQuiz('fudud')">
+        🟢 Fudud — 10 dhibcood
+      </button>
+
+      <button class="level" onclick="startQuiz('dhexdhexaad')">
+        🟡 Dhexdhexaad — 20 dhibcood
+      </button>
+
+      <button class="level" onclick="startQuiz('adag')">
+        🔴 Adag — 30 dhibcood
+      </button>
+
+      <button class="level" onclick="startQuiz('khabiir')">
+        ⭐ Khabiir — 50 dhibcood
+      </button>
+    </div>
+  </div>
+
+  <div id="quiz">
+
+    <div class="card">
+      <div class="badge" id="levelName"></div>
+
+      <div class="timer">
+        ⏱️ <span id="time">20</span>s
+      </div>
+
+      <p class="score">
+        Dhibcaha: <span id="score">0</span>
+      </p>
+
+      <h2 id="question"></h2>
+
+      <div id="answers"></div>
+    </div>
+
+  </div>
+
+  <div id="result">
+
+    <div class="card">
+      <div class="logo">🏆</div>
+
+      <h1>Hambalyo!</h1>
+
+      <p>Quiz-ka waad dhamaysay.</p>
+
+      <h2>
+        Dhibcahaaga: <span id="finalScore">0</span>
+      </h2>
+
+      <button class="start" onclick="location.reload()">
+        🔄 Mar kale ciyaar
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const questions = {
+
+fudud: [
+  {
+    q: "Salaadaha faralka ah maalintii waa imisa?",
+    a: ["3", "4", "5", "6"],
+    correct: 2
+  },
+  {
+    q: "Qur'aanka kariimka ah waxaa loo soo dejiyey Nebi kee?",
+    a: ["Nabi Muuse", "Nabi Ciise", "Nabi Maxamed ﷺ", "Nabi Ibraahim"],
+    correct: 2
+  },
+  {
+    q: "Bisha Muslimiintu soomaan waa tee?",
+    a: ["Shacbaan", "Ramadaan", "Rajab", "Muxarram"],
+    correct: 1
+  }
+],
+
+dhexdhexaad: [
+  {
+    q: "Suuradda ugu dheer Qur'aanka waa tee?",
+    a: ["Al-Faatixa", "Al-Baqarah", "Yaasin", "Al-Kahf"],
+    correct: 1
+  },
+  {
+    q: "Tiirarka Islaamku waa imisa?",
+    a: ["3", "4", "5", "6"],
+    correct: 2
+  },
+  {
+    q: "Salaadda Subax waa imisa rakcadood oo faral ah?",
+    a: ["2", "3", "4", "5"],
+    correct: 0
+  }
+],
+
+adag: [
+  {
+    q: "Suuraddee ayaa Qur'aanka ku bilaabata 'Alxamdulillaahi Rabbilcaalamiin'?",
+    a: ["Al-Faatixa", "Al-Baqarah", "Al-Ikhlaas", "Al-Falaq"],
+    correct: 0
+  },
+  {
+    q: "Zakaadu waa tiirka Islaamka ee meeqaad?",
+    a: ["Koowaad", "Labaad", "Saddexaad", "Shanaad"],
+    correct: 2
+  }
+],
+
+khabiir: [
+  {
+    q: "Maxay tahay suuradda Qur'aanka ee loo yaqaan 'Ummul Kitaab'?",
+    a: ["Al-Faatixa", "Al-Baqarah", "An-Naas", "Al-Ikhlaas"],
+    correct: 0
+  },
+  {
+    q: "Waa maxay magaca habeenka Qur'aanku tilmaamay inuu ka khayr badan yahay kun bilood?",
+    a: ["Laylatul Qadr", "Laylatul Bara'a", "Laylatul Israa", "Laylatul Jimce"],
+    correct: 0
+  }
+]
+
+};
+
+let currentQuestions = [];
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 20;
+let points = 10;
+
+function startQuiz(level) {
+
+  currentQuestions = questions[level];
+
+  current = 0;
+  score = 0;
+
+  if (level === "fudud") points = 10;
+  if (level === "dhexdhexaad") points = 20;
+  if (level === "adag") points = 30;
+  if (level === "khabiir") points = 50;
+
+  document.getElementById("home").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+
+  document.getElementById("levelName").innerText =
+    level.toUpperCase();
+
+  showQuestion();
+}
+
+function showQuestion() {
+
+  clearInterval(timer);
+
+  if (current >= currentQuestions.length) {
+    finishQuiz();
+    return;
+  }
+
+  const q = currentQuestions[current];
+
+  document.getElementById("question").innerText = q.q;
+  document.getElementById("score").innerText = score;
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  q.a.forEach((answer, index) => {
+
+    const button = document.createElement("button");
+
+    button.innerText = answer;
+    button.className = "answer";
+
+    button.onclick = () => checkAnswer(button, index);
+
+    answers.appendChild(button);
+  });
+
+  timeLeft = 20;
+  document.getElementById("time").innerText = timeLeft;
+
+  timer = setInterval(() => {
+
+    timeLeft--;
+
+    document.getElementById("time").innerText = timeLeft;
+
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      current++;
+      showQuestion();
+    }
+
+  }, 1000);
+}
+
+function checkAnswer(button, index) {
+
+  clearInterval(timer);
+
+  const q = currentQuestions[current];
+
+  const allButtons =
+    document.querySelectorAll(".answer");
+
+  allButtons.forEach(b => b.disabled = true);
+
+  if (index === q.correct) {
+
+    button.classList.add("correct");
+
+    score += points;
+
+  } else {
+
+    button.classList.add("wrong");
+
+    allButtons[q.correct].classList.add("correct");
+  }
+
+  document.getElementById("score").innerText = score;
+
+  setTimeout(() => {
+
+    current++;
+    showQuestion();
+
+  }, 1000);
+}
+
+function finishQuiz() {
+
+  clearInterval(timer);
+
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("finalScore").innerText = score;
+}
+
+</script>
+
+</body>
+  </html>
